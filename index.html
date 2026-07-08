@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Groq AI Chat with Triple Memory</title>
+    <title>Groq AI Chat (Pop & Serenade Modes)</title>
     
     <!-- marked.js の読み込み (Markdown対応) -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -643,7 +643,26 @@
 <body>
 
     <div class="header">
-        <h2>🚀 Groq AI Chat</h2>
+        <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+            <h2>🚀 Groq AI Chat</h2>
+            <div id="mode-indicator" style="display: flex; gap: 8px; align-items: center;">
+                <span style="color: rgba(255, 255, 255, 0.7); font-size: 12px;">Mode:</span>
+                <select id="mode-select" style="
+                    padding: 6px 12px;
+                    border-radius: 6px;
+                    border: 1px solid rgba(0, 212, 255, 0.5);
+                    background: rgba(0, 212, 255, 0.1);
+                    color: #00d4ff;
+                    font-weight: 600;
+                    cursor: pointer;
+                    font-size: 12px;
+                    transition: all 0.2s ease;
+                " onchange="changeMode(this.value)">
+                    <option value="pop">🎯 Pop (Direct)</option>
+                    <option value="serenade">🎼 Serenade (Search)</option>
+                </select>
+            </div>
+        </div>
         <div class="header-buttons">
             <button class="btn-danger" onclick="newChat()">新規</button>
             <button class="btn-secondary" onclick="downloadData()">保存</button>
@@ -731,6 +750,7 @@
         let memories = [];
         let strategies = [];
         let isMobileView = false;
+        let currentMode = "pop"; // デフォルトは pop モード
 
         const DEFAULT_SYSTEM_PROMPT = { role: "system", content: "あなたは優秀なAIアシスタントです。回答はMarkdown記法を用いて見やすく構造化してください。" };
 
@@ -756,7 +776,7 @@
         function initChat() {
             conversationHistory = [DEFAULT_SYSTEM_PROMPT];
             document.getElementById("chat-box").innerHTML = "";
-            appendMessage("ai", "👋 こんにちは！Groq AI Chat へようこそ。\n\n何かお手伝いできることはありますか？");
+            appendMessage("ai", "👋 こんにちは！Groq AI Chat へようこそ。\n\n**現在のモード: Pop (直接回答)**\n\nヘッダーのモード選択で、**Pop** と **Serenade** の2つのモードを切り替えられます。\n- 🎯 **Pop**: 直接LMが回答（迅速）\n- 🎼 **Serenade**: サブエージェント検索後に回答（詳細・正確）\n\n何かお手伝いできることはありますか？");
             updateMemoryUI();
             checkMobileView();
         }
@@ -791,7 +811,8 @@
                         messages: conversationHistory,
                         persona: persona,
                         memories: memories,
-                        strategies: strategies
+                        strategies: strategies,
+                        mode: currentMode
                     })
                 });
 
@@ -967,6 +988,20 @@
         function handleKeyPress(event) {
             if (event.key === "Enter") {
                 sendMessage();
+            }
+        }
+
+        // モード切り替え
+        function changeMode(mode) {
+            currentMode = mode;
+            const modeSelect = document.getElementById("mode-select");
+            
+            if (mode === "pop") {
+                modeSelect.style.background = "rgba(0, 212, 255, 0.1)";
+                appendMessage("ai", "🎯 **Pop モード** に切り替わりました。\n\nこのモードでは、直接LMが回答を生成します。迅速で効率的な回答が得られます。");
+            } else if (mode === "serenade") {
+                modeSelect.style.background = "rgba(100, 200, 255, 0.2)";
+                appendMessage("ai", "🎼 **Serenade モード** に切り替わりました。\n\nこのモードでは、LMがサブエージェント（検索機能付き）を使用して情報を取得し、その情報を基に回答を生成します。より詳細で情報豊かな回答が期待できます。");
             }
         }
 
